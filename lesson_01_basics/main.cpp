@@ -1,9 +1,11 @@
 ﻿#include <iostream>
 #include <string>
-#include "Player.h"
 #include "Wallet.h"
 #include "Agent.h"
 #include "Transaction.h"
+#include "Order.h"
+#include "Market.h"
+#include <vector>
 
 /*
 void PrintPlayerInfo(const Player& player)
@@ -46,6 +48,33 @@ void PrintTransactionResult(const TransactionResult& result)
 	std::cout << "Status message: " << result.message << "\n";
 }
 
+const char* OrderTypeToString(OrderType orderType) 
+{
+	switch (orderType)
+	{
+	case OrderType::BUY:
+		return "BUY";
+	case OrderType::SELL:
+		return "SELL";
+	default:
+		return "UNKNOWN";
+	}
+}
+
+void PrintAllOrders(const std::vector<Order>& orders)
+{
+	for (const auto& order : orders)
+	{
+		std::cout << "Order ID: " << order.GetOrderId() << "\n";
+		std::cout << "Agent ID: " << order.GetAgentId() << "\n";
+		std::cout << "Resource Name: " << order.GetResourceName() << "\n";
+		std::cout << "Quantity: " << order.GetQuantity() << "\n";
+		std::cout << "Price: " << order.GetPrice() << "\n";
+		std::cout << "Order Type: " << OrderTypeToString(order.GetOrderType()) << "\n";
+		std::cout << "--------------------------\n";
+	}
+}
+
 int main()
 {
 	/* if (true)
@@ -78,7 +107,7 @@ int main()
 	//PrintPlayerInfo(originalPlayer);
 	//PrintPlayerInfo2(originalPlayer);
 	
-	Agent agent1(1, "Agent1", 100);
+	/*Agent agent1(1, "Agent1", 100);
 	Agent agent2(2, "Agent2", 50);
 
 	Transaction transaction(&agent1, &agent2, 1, 30);
@@ -125,6 +154,32 @@ int main()
 
 	TransactionResult result6 = transaction6.ProcessTransaction();
 	PrintTransactionResult(result6);
+	*/
+
+	Agent agent1(123, "Agent1", 100);
+	Agent agent2(456, "Agent2", 50);
+
+	agent1.PrintInfo();
+	agent2.PrintInfo();
+
+	Order order1(1, agent1.GetId(), "Resource1", 10, 100, OrderType::BUY);
+	Order order2(2, agent1.GetId(), "Resource2", 5, 50, OrderType::SELL);
+	Order order3(3, agent1.GetId(), "Resource3", 20, 200, OrderType::BUY);
+
+	Market market;
+
+	market.AddOrder(order1);
+	market.AddOrder(order2);
+	market.AddOrder(order3);
+
+	PrintAllOrders(market.GetAllOrders());
+
+	Transaction transaction(&agent1, &agent2, 1, 50);
+
+	PrintTransactionResult(transaction.ProcessTransaction());
+
+	agent1.PrintInfo();
+	agent2.PrintInfo();
 
 	return 0;
 }
