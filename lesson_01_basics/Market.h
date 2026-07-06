@@ -11,4 +11,6 @@ public:
 
 	void AddOrder(const Order& order);
 	const std::vector<Order>& GetAllOrders() const;
+
+	Order* FindOrderById(int orderId);
 };

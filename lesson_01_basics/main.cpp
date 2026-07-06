@@ -46,6 +46,7 @@ void PrintTransactionResult(const TransactionResult& result)
 	std::cout << "Amount: " << result.amount << "\n";
 	std::cout << "Status: " << StatusToString(result.status) << "\n";
 	std::cout << "Status message: " << result.message << "\n";
+	std::cout << "--------------------------\n";
 }
 
 const char* OrderTypeToString(OrderType orderType) 
@@ -71,6 +72,21 @@ void PrintAllOrders(const std::vector<Order>& orders)
 		std::cout << "Quantity: " << order.GetQuantity() << "\n";
 		std::cout << "Price: " << order.GetPrice() << "\n";
 		std::cout << "Order Type: " << OrderTypeToString(order.GetOrderType()) << "\n";
+		std::cout << "--------------------------\n";
+	}
+}
+
+void PrintOrderInfo(const Order* order)
+{
+	if (order)
+	{
+		std::cout << "Order found:\n";
+		std::cout << "Order ID: " << order->GetOrderId() << "\n";
+		std::cout << "--------------------------\n";
+	}
+	else
+	{
+		std::cout << "Order not found.\n";
 		std::cout << "--------------------------\n";
 	}
 }
@@ -162,14 +178,14 @@ int main()
 	agent1.PrintInfo();
 	agent2.PrintInfo();
 
-	Order order1(1, agent1.GetId(), "Resource1", 10, 100, OrderType::BUY);
-	Order order2(2, agent1.GetId(), "Resource2", 5, 50, OrderType::SELL);
+	//Order order1(1, agent1.GetId(), "Resource1", 10, 100, OrderType::BUY);
+	//Order order2(2, agent1.GetId(), "Resource2", 5, 50, OrderType::SELL);
 	Order order3(3, agent1.GetId(), "Resource3", 20, 200, OrderType::BUY);
 
 	Market market;
 
-	market.AddOrder(order1);
-	market.AddOrder(order2);
+	//market.AddOrder(order1);
+	//market.AddOrder(order2);
 	market.AddOrder(order3);
 
 	PrintAllOrders(market.GetAllOrders());
@@ -180,6 +196,12 @@ int main()
 
 	agent1.PrintInfo();
 	agent2.PrintInfo();
+
+	Order* orderForFind1 = market.FindOrderById(3);
+	Order* orderForFind2 = market.FindOrderById(999); // Non-existent order
+
+	PrintOrderInfo(orderForFind1);
+	PrintOrderInfo(orderForFind2);
 
 	return 0;
 }

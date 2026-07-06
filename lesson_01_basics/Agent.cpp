@@ -12,13 +12,10 @@ Agent::Agent(int agentId, const std::string& agentName, int initialBalance) : id
 	{
 		id = MinId;
 	}
-
-	std::cout << "Agent created" << "\n";
 }
 
 Agent::~Agent()
 {
-	std::cout << "Agent destroyed" << "\n";
 }
 
 int Agent::GetId() const
@@ -51,4 +48,5 @@ void Agent::PrintInfo() const
 	std::cout << "Agent ID: " << id << "\n";
 	std::cout << "Agent Name: " << nameAgent << "\n";
 	wallet.PrintBalance();
+	std::cout << "--------------------------\n";
 }
