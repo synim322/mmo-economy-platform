@@ -7,13 +7,10 @@ Wallet::Wallet(int initialBalance) : balance{ initialBalance }
 	{
 		balance = MinBalance;
 	}
-
-	std::cout << "Wallet created: " << "\n";
 }
 
 Wallet::~Wallet()
 {
-	std::cout << "Wallet destroyed" << "\n";
 }
 
 int Wallet::GetBalance() const
