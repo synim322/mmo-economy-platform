@@ -31,4 +31,6 @@ public:
 	int GetQuantity() const;
 	int GetPrice() const;
 	OrderType GetOrderType() const;
+
+	bool IsValid() const; // New method to check if the order is valid
 };
