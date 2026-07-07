@@ -2,6 +2,13 @@
 #include <vector>
 #include "Order.h"
 
+enum class AddOrderStatus
+{
+	Success,
+	InvalidOrder,
+	DuplicateOrderId
+};
+
 class Market
 {
 private:
@@ -9,7 +16,7 @@ private:
 public:
 	Market();
 
-	bool AddOrder(const Order& order);
+	AddOrderStatus AddOrder(const Order& order);
 	const std::vector<Order>& GetAllOrders() const;
 
 	Order* FindOrderById(int orderId);

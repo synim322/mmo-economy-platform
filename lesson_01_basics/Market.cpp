@@ -5,15 +5,20 @@ Market::Market()
 {
 }
 
-bool Market::AddOrder(const Order& order)
+AddOrderStatus Market::AddOrder(const Order& order)
 {
 	if (!order.IsValid())
 	{
-		return false; // Invalid order, do not add
+		return  AddOrderStatus::InvalidOrder; // Invalid order, do not add
+	}
+
+	if (FindOrderById(order.GetOrderId()) != nullptr)
+	{
+		return AddOrderStatus::DuplicateOrderId; // Duplicate order ID, do not add
 	}
 
 	orders.push_back(order);
-	return true; // Order added successfully
+	return AddOrderStatus::Success; // Order added successfully
 }
 
 const std::vector<Order>& Market::GetAllOrders() const

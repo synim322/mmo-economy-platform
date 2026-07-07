@@ -91,18 +91,25 @@ void PrintOrderInfo(const Order* order)
 	}
 }
 
-void PrintAddOrderResult(bool success)
+void PrintAddOrderResult(AddOrderStatus status)
 {
-	if (success)
+	switch (status)
 	{
+	case AddOrderStatus::Success:
 		std::cout << "Order added successfully.\n";
+		std::cout << "--------------------------\n";
+		break;
+	case AddOrderStatus::InvalidOrder:
+		std::cout << "Failed to add order: Invalid order.\n";
+		std::cout << "--------------------------\n";
+		break;
+	case AddOrderStatus::DuplicateOrderId:
+		std::cout << "Failed to add order: Duplicate order ID.\n";
+		std::cout << "--------------------------\n";
+		break;
 	}
-	else
-	{
-		std::cout << "Failed to add order. Invalid order.\n";
-	}
-	std::cout << "--------------------------\n";
 }
+
 
 int main()
 {
@@ -195,6 +202,7 @@ int main()
 	Order order2(2, agent1.GetId(), "Resource2", -100, 50, OrderType::SELL);
 	Order order3(3, agent1.GetId(), "", 20, 200, OrderType::BUY);
 	Order order4(4, agent1.GetId(), "Resource3", 15, 150, OrderType::SELL);
+	Order order5(4, agent1.GetId(), "Resource4", 5, 75, OrderType::BUY); // Duplicate order ID
 
 	Market market;
 
@@ -202,6 +210,7 @@ int main()
 	PrintAddOrderResult(market.AddOrder(order2));
 	PrintAddOrderResult(market.AddOrder(order3));
 	PrintAddOrderResult(market.AddOrder(order4));
+	PrintAddOrderResult(market.AddOrder(order5)); // Attempt to add duplicate order ID
 
 	PrintAllOrders(market.GetAllOrders());
 
