@@ -13,4 +13,5 @@ public:
 	const std::vector<Order>& GetAllOrders() const;
 
 	Order* FindOrderById(int orderId);
+	const Order* FindOrderById(int orderId) const;
 };

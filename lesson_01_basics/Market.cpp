@@ -28,3 +28,17 @@ Order* Market::FindOrderById(int orderId)
 		return nullptr; // Order not found
 	}
 }
+
+const Order* Market::FindOrderById(int orderId) const
+{
+	auto it = std::find_if(orders.begin(), orders.end(), [orderId](const Order& o) {return o.GetOrderId() == orderId;});
+
+	if (it != orders.end())
+	{
+		return &(*it);
+	}
+	else
+	{
+		return nullptr; // Order not found
+	}
+}
