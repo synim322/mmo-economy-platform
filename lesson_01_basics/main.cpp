@@ -110,6 +110,15 @@ void PrintAddOrderResult(AddOrderStatus status)
 	}
 }
 
+void PrintMarketSummary(const Market& market)
+{
+	std::cout << "Market Summary:\n";
+	std::cout << "Total Orders: " << market.GetOrderCount() << "\n";
+	std::cout << "Total BUY Orders: " << market.CountOrdersByType(OrderType::BUY) << "\n";
+	std::cout << "Total SELL Orders: " << market.CountOrdersByType(OrderType::SELL) << "\n";
+	std::cout << "Total Market Volume: " << market.GetTotalMarketVolume() << "\n";
+	std::cout << "--------------------------\n";
+}
 
 int main()
 {
@@ -227,6 +236,8 @@ int main()
 	const Order* constNotFoundOrder = constMarket.FindOrderById(999);
 
 	PrintOrderInfo(constNotFoundOrder);
+
+	PrintMarketSummary(market);
 
 	return 0;
 }

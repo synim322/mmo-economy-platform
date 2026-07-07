@@ -1,5 +1,6 @@
 #include "Market.h"
 #include <algorithm>
+#include <numeric>
 
 Market::Market()
 {
@@ -52,4 +53,19 @@ const Order* Market::FindOrderById(int orderId) const
 	{
 		return nullptr; // Order not found
 	}
+}
+
+size_t Market::GetOrderCount() const
+{
+	return orders.size();
+}
+
+size_t Market::CountOrdersByType(OrderType orderType) const
+{
+	return std::count_if(orders.begin(), orders.end(), [orderType](const Order& o) {return o.GetOrderType() == orderType;});
+}
+
+double Market::GetTotalMarketVolume() const
+{
+	return std::accumulate(orders.begin(), orders.end(), 0.0, [](double total, const Order& o) {return total + (o.GetQuantity() * o.GetPrice());});
 }
