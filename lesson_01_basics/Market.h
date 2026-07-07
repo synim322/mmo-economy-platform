@@ -9,7 +9,7 @@ private:
 public:
 	Market();
 
-	void AddOrder(const Order& order);
+	bool AddOrder(const Order& order);
 	const std::vector<Order>& GetAllOrders() const;
 
 	Order* FindOrderById(int orderId);

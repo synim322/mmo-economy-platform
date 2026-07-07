@@ -91,6 +91,19 @@ void PrintOrderInfo(const Order* order)
 	}
 }
 
+void PrintAddOrderResult(bool success)
+{
+	if (success)
+	{
+		std::cout << "Order added successfully.\n";
+	}
+	else
+	{
+		std::cout << "Failed to add order. Invalid order.\n";
+	}
+	std::cout << "--------------------------\n";
+}
+
 int main()
 {
 	/* if (true)
@@ -178,36 +191,33 @@ int main()
 	agent1.PrintInfo();
 	agent2.PrintInfo();
 
-	//Order order1(1, agent1.GetId(), "Resource1", 10, 100, OrderType::BUY);
-	//Order order2(2, agent1.GetId(), "Resource2", 5, 50, OrderType::SELL);
-	Order order3(3, agent1.GetId(), "Resource3", 20, 200, OrderType::BUY);
+	Order order1(1, agent1.GetId(), "Resource1", 10, 100, OrderType::BUY);
+	Order order2(2, agent1.GetId(), "Resource2", -100, 50, OrderType::SELL);
+	Order order3(3, agent1.GetId(), "", 20, 200, OrderType::BUY);
+	Order order4(4, agent1.GetId(), "Resource3", 15, 150, OrderType::SELL);
 
 	Market market;
-	const Market& constMarket = market;
 
-	//market.AddOrder(order1);
-	//market.AddOrder(order2);
-	market.AddOrder(order3);
+	PrintAddOrderResult(market.AddOrder(order1));
+	PrintAddOrderResult(market.AddOrder(order2));
+	PrintAddOrderResult(market.AddOrder(order3));
+	PrintAddOrderResult(market.AddOrder(order4));
 
 	PrintAllOrders(market.GetAllOrders());
 
-	Transaction transaction(&agent1, &agent2, 1, 50);
+	Order* foundOrder = market.FindOrderById(1);
 
-	PrintTransactionResult(transaction.ProcessTransaction());
+	PrintOrderInfo(foundOrder);
 
-	agent1.PrintInfo();
-	agent2.PrintInfo();
+	const Market& constMarket = market;
 
-	Order* orderForFind1 = market.FindOrderById(3);
-	Order* orderForFind2 = market.FindOrderById(999); // Non-existent order
+	const Order* constFoundOrder = constMarket.FindOrderById(4);
 
-	const Order* constOrderForFind1 = constMarket.FindOrderById(3);
-	const Order* constOrderForFind2 = constMarket.FindOrderById(999); // Non-existent order
+	PrintOrderInfo(constFoundOrder);
+	
+	const Order* constNotFoundOrder = constMarket.FindOrderById(999);
 
-	PrintOrderInfo(orderForFind1);
-	PrintOrderInfo(orderForFind2);
-	PrintOrderInfo(constOrderForFind1);
-	PrintOrderInfo(constOrderForFind2);
+	PrintOrderInfo(constNotFoundOrder);
 
 	return 0;
 }

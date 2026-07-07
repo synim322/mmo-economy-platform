@@ -5,9 +5,15 @@ Market::Market()
 {
 }
 
-void Market::AddOrder(const Order& order)
+bool Market::AddOrder(const Order& order)
 {
+	if (!order.IsValid())
+	{
+		return false; // Invalid order, do not add
+	}
+
 	orders.push_back(order);
+	return true; // Order added successfully
 }
 
 const std::vector<Order>& Market::GetAllOrders() const
