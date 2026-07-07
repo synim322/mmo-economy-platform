@@ -183,6 +183,7 @@ int main()
 	Order order3(3, agent1.GetId(), "Resource3", 20, 200, OrderType::BUY);
 
 	Market market;
+	const Market& constMarket = market;
 
 	//market.AddOrder(order1);
 	//market.AddOrder(order2);
@@ -200,8 +201,13 @@ int main()
 	Order* orderForFind1 = market.FindOrderById(3);
 	Order* orderForFind2 = market.FindOrderById(999); // Non-existent order
 
+	const Order* constOrderForFind1 = constMarket.FindOrderById(3);
+	const Order* constOrderForFind2 = constMarket.FindOrderById(999); // Non-existent order
+
 	PrintOrderInfo(orderForFind1);
 	PrintOrderInfo(orderForFind2);
+	PrintOrderInfo(constOrderForFind1);
+	PrintOrderInfo(constOrderForFind2);
 
 	return 0;
 }
