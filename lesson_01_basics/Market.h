@@ -24,4 +24,6 @@ public:
 	size_t GetOrderCount() const; // New method to get the number of orders
 	size_t CountOrdersByType(OrderType orderType) const; // New method to count orders by type
 	double GetTotalMarketVolume() const; // New method to calculate total market volume
+	const Order* FindBestBuyOrder() const;
+	const Order* FindBestSellOrder() const;
 };
