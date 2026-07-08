@@ -120,6 +120,40 @@ void PrintMarketSummary(const Market& market)
 	std::cout << "--------------------------\n";
 }
 
+void PrintBestBuyOrders(const Market& market)
+{
+	const Order* bestBuyOrder = market.FindBestBuyOrder();
+
+	if (bestBuyOrder)
+	{
+		std::cout << "Best BUY Order:\n";
+		std::cout << "Order ID: " << bestBuyOrder->GetOrderId() << "\n";
+		std::cout << "Price: " << bestBuyOrder->GetPrice() << "\n";
+	}
+	else
+	{
+		std::cout << "No BUY orders available.\n";
+	}
+
+	std::cout << "--------------------------\n";
+}
+
+void PrintBestSellOrders(const Market& market)
+{
+	const Order* bestSellOrder = market.FindBestSellOrder();
+	if (bestSellOrder)
+	{
+		std::cout << "Best SELL Order:\n";
+		std::cout << "Order ID: " << bestSellOrder->GetOrderId() << "\n";
+		std::cout << "Price: " << bestSellOrder->GetPrice() << "\n";
+	}
+	else
+	{
+		std::cout << "No SELL orders available.\n";
+	}
+	std::cout << "--------------------------\n";
+}
+
 int main()
 {
 	/* if (true)
@@ -207,11 +241,13 @@ int main()
 	agent1.PrintInfo();
 	agent2.PrintInfo();
 
-	Order order1(1, agent1.GetId(), "Resource1", 10, 100, OrderType::BUY);
+	Order order1(1, agent1.GetId(), "Resource1", 10, 150, OrderType::BUY);
 	Order order2(2, agent1.GetId(), "Resource2", -100, 50, OrderType::SELL);
 	Order order3(3, agent1.GetId(), "", 20, 200, OrderType::BUY);
-	Order order4(4, agent1.GetId(), "Resource3", 15, 150, OrderType::SELL);
+	Order order4(4, agent1.GetId(), "Resource3", 15, 75, OrderType::SELL);
 	Order order5(4, agent1.GetId(), "Resource4", 5, 75, OrderType::BUY); // Duplicate order ID
+	Order order6(5, agent2.GetId(), "Resource5", 10, 100, OrderType::SELL);
+	Order order7(6, agent2.GetId(), "Resource6", 20, 200, OrderType::BUY);
 
 	Market market;
 
@@ -220,6 +256,8 @@ int main()
 	PrintAddOrderResult(market.AddOrder(order3));
 	PrintAddOrderResult(market.AddOrder(order4));
 	PrintAddOrderResult(market.AddOrder(order5)); // Attempt to add duplicate order ID
+	PrintAddOrderResult(market.AddOrder(order6)); 
+	PrintAddOrderResult(market.AddOrder(order7));
 
 	PrintAllOrders(market.GetAllOrders());
 
@@ -238,6 +276,9 @@ int main()
 	PrintOrderInfo(constNotFoundOrder);
 
 	PrintMarketSummary(market);
+
+	PrintBestBuyOrders(market);
+	PrintBestSellOrders(market);
 
 	return 0;
 }

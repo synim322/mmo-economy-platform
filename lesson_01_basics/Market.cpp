@@ -69,3 +69,61 @@ double Market::GetTotalMarketVolume() const
 {
 	return std::accumulate(orders.begin(), orders.end(), 0.0, [](double total, const Order& o) {return total + (o.GetQuantity() * o.GetPrice());});
 }
+
+const Order* Market::FindBestBuyOrder() const
+{
+	auto it = std::find_if(orders.begin(), orders.end(), [](const Order& o) {return o.GetOrderType() == OrderType::BUY;});
+
+	if (it == orders.end())
+	{
+		return nullptr; // No BUY orders found
+	}
+
+	auto best = it;
+
+	for (; it != orders.end(); ++it)
+	{
+		if (it->GetOrderType() == OrderType::BUY && it->GetPrice() > best->GetPrice())
+		{
+			best = it;
+		}
+	} 
+
+	if (best->GetOrderType() == OrderType::BUY)
+	{
+		return &(*best);
+	}
+	else
+	{
+		return nullptr; // No BUY orders found
+	}
+}
+
+const Order* Market::FindBestSellOrder() const
+{
+	auto it = std::find_if(orders.begin(), orders.end(), [](const Order& o) {return o.GetOrderType() == OrderType::SELL;});
+
+	if (it == orders.end())
+	{
+		return nullptr; // No SELL orders found
+	}
+
+	auto best = it;
+
+	for (; it != orders.end(); ++it)
+	{
+		if (it->GetOrderType() == OrderType::SELL && it->GetPrice() < best->GetPrice())
+		{
+			best = it;
+		}
+	}
+
+	if (best->GetOrderType() == OrderType::SELL)
+	{
+		return &(*best);
+	}
+	else
+	{
+		return nullptr; // No SELL orders found
+	}
+}
