@@ -127,3 +127,67 @@ const Order* Market::FindBestSellOrder() const
 		return nullptr; // No SELL orders found
 	}
 }
+
+size_t Market::CountOrdersByResource(const std::string& resourceName) const
+{
+	if (resourceName.empty())
+	{
+		return 0; // Invalid resource name, return 0
+	}
+
+	return std::count_if(orders.begin(), orders.end(), [&resourceName](const Order& o) {return o.GetResourceName() == resourceName;});
+}
+
+const Order* Market::FindBestBuyOrderForResource(const std::string& resourceName) const
+{
+	if (resourceName.empty())
+	{
+		return nullptr; // Invalid resource name, return nullptr
+	}
+
+	auto it = std::find_if(orders.begin(), orders.end(), [&resourceName](const Order& o) {return o.GetOrderType() == OrderType::BUY && o.GetResourceName() == resourceName;});
+
+	if (it == orders.end())
+	{
+		return nullptr; // No BUY orders found for the given resource
+	}
+
+	auto best = it;
+
+	for (; it != orders.end(); ++it)
+	{
+		if (it->GetOrderType() == OrderType::BUY && it->GetResourceName() == resourceName && it->GetPrice() > best->GetPrice())
+		{
+			best = it;
+		}
+	}
+
+	return &(*best);
+}
+
+const Order* Market::FindBestSellOrderForResource(const std::string& resourceName) const
+{
+	if (resourceName.empty())
+	{
+		return nullptr; // Invalid resource name, return nullptr
+	}
+
+	auto it = std::find_if(orders.begin(), orders.end(), [&resourceName](const Order& o) {return o.GetOrderType() == OrderType::SELL && o.GetResourceName() == resourceName;});
+
+	if (it == orders.end())
+	{
+		return nullptr; // No SELL orders found for the given resource
+	}
+
+	auto best = it;
+
+	for (; it != orders.end(); ++it)
+	{
+		if (it->GetOrderType() == OrderType::SELL && it->GetResourceName() == resourceName && it->GetPrice() < best->GetPrice())
+		{
+			best = it;
+		}
+	}
+
+	return &(*best);
+}

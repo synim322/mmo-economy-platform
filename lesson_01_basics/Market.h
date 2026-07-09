@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include "Order.h"
+#include <string>
 
 enum class AddOrderStatus
 {
@@ -26,4 +27,7 @@ public:
 	double GetTotalMarketVolume() const; // New method to calculate total market volume
 	const Order* FindBestBuyOrder() const;
 	const Order* FindBestSellOrder() const;
+	size_t CountOrdersByResource(const std::string& resourceName) const; // New method to count orders by resource name
+	const Order* FindBestBuyOrderForResource(const std::string& resourceName) const; // New method to find the best BUY order by resource name
+	const Order* FindBestSellOrderForResource(const std::string& resourceName) const; // New method to find the best SELL order by resource name
 };
