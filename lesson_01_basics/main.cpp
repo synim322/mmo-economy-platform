@@ -207,6 +207,24 @@ void PrintCanMatchOrdersForResource(const Market& market, const std::string& res
 	std::cout << "--------------------------\n";
 }
 
+void PrintMatchPreview(const MatchPreview& matchPreview)
+{
+	if (matchPreview.hasMatch)
+	{
+		std::cout << "Match Preview:\n";
+		std::cout << "Buy Order ID: " << matchPreview.buyOrderId << "\n";
+		std::cout << "Sell Order ID: " << matchPreview.sellOrderId << "\n";
+		std::cout << "Resource Name: " << matchPreview.resourceName << "\n";
+		std::cout << "Matched Quantity: " << matchPreview.matchedQuantity << "\n";
+		std::cout << "Execution Price: " << matchPreview.executionPrice << "\n";
+	}
+	else
+	{
+		std::cout << "No matching orders found.\n";
+	}
+	std::cout << "--------------------------\n";
+}
+
 int main()
 {
 	Agent agent1(123, "Agent1", 100);
@@ -215,13 +233,13 @@ int main()
 	agent1.PrintInfo();
 	agent2.PrintInfo();
 
-	Order order1(1, agent1.GetId(), "Gold", 10, 100, OrderType::BUY);
-	Order order2(2, agent1.GetId(), "Gold", 10, 200, OrderType::SELL);
-	Order order3(3, agent1.GetId(), "Gold", 20, 150, OrderType::BUY);
-	Order order4(4, agent1.GetId(), "Gold", 15, 180, OrderType::SELL);
+	Order order1(1, agent1.GetId(), "Wood", 15, 200, OrderType::BUY);
+	Order order2(2, agent1.GetId(), "Wood", 10, 180, OrderType::SELL);
+	Order order3(3, agent1.GetId(), "Stone", 20, 37, OrderType::BUY);
+	Order order4(4, agent1.GetId(), "Stone", 15, 60, OrderType::SELL);
 	Order order5(4, agent1.GetId(), "Resource4", 5, 75, OrderType::BUY); // Duplicate order ID
-	Order order6(5, agent2.GetId(), "Wood", 10, 15, OrderType::SELL);
-	Order order7(6, agent2.GetId(), "Wood", 20, 20, OrderType::BUY);
+	Order order6(5, agent2.GetId(), "Iron", 10, 15, OrderType::SELL);
+	Order order7(6, agent2.GetId(), "Gold", 20, 20, OrderType::BUY);
 	Order order8(7, agent2.GetId(), "", 15, 150, OrderType::SELL); // invalid resource name
 
 	Market market;
@@ -272,6 +290,10 @@ int main()
 	PrintCanMatchOrdersForResource(market, "Wood");
 	PrintCanMatchOrdersForResource(market, "Stone");
 	PrintCanMatchOrdersForResource(market, ""); // Invalid resource name
+
+	PrintMatchPreview(market.CreateMatchPreviewForResource("Wood"));
+	PrintMatchPreview(market.CreateMatchPreviewForResource("Stone"));
+	PrintMatchPreview(market.CreateMatchPreviewForResource("Iron"));
 
 	return 0;
 }

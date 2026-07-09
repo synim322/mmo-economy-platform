@@ -221,3 +221,23 @@ bool Market::CanMatchOrdersForResource(const std::string& resourceName) const
 		return false;
 	}
 }
+
+MatchPreview Market::CreateMatchPreviewForResource(const std::string& resourceName) const
+{
+	auto bestBuyOrder = FindBestBuyOrderForResource(resourceName);
+	auto bestSellOrder = FindBestSellOrderForResource(resourceName);
+
+	if (!bestBuyOrder || !bestSellOrder)
+	{
+		return { false, -1, -1, resourceName, 0, 0 }; // No match possible
+	}
+
+	if (bestBuyOrder->GetPrice() < bestSellOrder->GetPrice())
+	{
+		return { false, -1, -1, resourceName, 0, 0 }; // No match possible
+	}
+	else
+	{
+		return { true, bestBuyOrder->GetOrderId(), bestSellOrder->GetOrderId(), resourceName, std::min(bestBuyOrder->GetQuantity(), bestSellOrder->GetQuantity()), static_cast<double>(bestSellOrder->GetPrice()) };
+	}
+}

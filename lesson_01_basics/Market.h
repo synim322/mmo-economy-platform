@@ -10,6 +10,16 @@ enum class AddOrderStatus
 	DuplicateOrderId
 };
 
+struct MatchPreview
+{
+	bool hasMatch;
+	int buyOrderId;
+	int sellOrderId;
+	std::string resourceName;
+	int matchedQuantity;
+	double executionPrice; // New member variable to store the execution price
+};
+
 class Market
 {
 private:
@@ -31,4 +41,5 @@ public:
 	const Order* FindBestBuyOrderForResource(const std::string& resourceName) const; // New method to find the best BUY order by resource name
 	const Order* FindBestSellOrderForResource(const std::string& resourceName) const; // New method to find the best SELL order by resource name
 	bool CanMatchOrdersForResource(const std::string& resourceName) const; // New method to check if there are matching BUY and SELL orders for a resource
+	MatchPreview CreateMatchPreviewForResource(const std::string& resourceName) const; // New method to create a match preview for a resource
 };
