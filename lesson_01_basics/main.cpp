@@ -120,7 +120,7 @@ void PrintMarketSummary(const Market& market)
 	std::cout << "--------------------------\n";
 }
 
-void PrintBestBuyOrders(const Market& market)
+void PrintBestBuyOrder(const Market& market)
 {
 	const Order* bestBuyOrder = market.FindBestBuyOrder();
 
@@ -138,7 +138,7 @@ void PrintBestBuyOrders(const Market& market)
 	std::cout << "--------------------------\n";
 }
 
-void PrintBestSellOrders(const Market& market)
+void PrintBestSellOrder(const Market& market)
 {
 	const Order* bestSellOrder = market.FindBestSellOrder();
 	if (bestSellOrder)
@@ -154,100 +154,61 @@ void PrintBestSellOrders(const Market& market)
 	std::cout << "--------------------------\n";
 }
 
+void PrintBestBuyOrderByResource(const Market& market, const std::string& resourceName)
+{
+	const Order* bestBuyOrder = market.FindBestBuyOrderForResource(resourceName);
+	if (bestBuyOrder)
+	{
+		std::cout << "Best BUY Order for resource '" << resourceName << "':\n";
+		std::cout << "Order ID: " << bestBuyOrder->GetOrderId() << "\n";
+		std::cout << "Price: " << bestBuyOrder->GetPrice() << "\n";
+	}
+	else
+	{
+		std::cout << "No BUY orders available for resource '" << resourceName << "'.\n";
+	}
+	std::cout << "--------------------------\n";
+}
+
+void PrintBestSellOrderByResource(const Market& market, const std::string& resourceName)
+{
+	const Order* bestSellOrder = market.FindBestSellOrderForResource(resourceName);
+	if (bestSellOrder)
+	{
+		std::cout << "Best SELL Order for resource '" << resourceName << "':\n";
+		std::cout << "Order ID: " << bestSellOrder->GetOrderId() << "\n";
+		std::cout << "Price: " << bestSellOrder->GetPrice() << "\n";
+	}
+	else
+	{
+		std::cout << "No SELL orders available for resource '" << resourceName << "'.\n";
+	}
+	std::cout << "--------------------------\n";
+}
+
+void PrintOrderCountByResource(const Market& market, const std::string& resourceName)
+{
+	size_t count = market.CountOrdersByResource(resourceName);
+	std::cout << "Total Orders for resource '" << resourceName << "': " << count << "\n";
+	std::cout << "--------------------------\n";
+}
+
 int main()
 {
-	/* if (true)
-	{
-		Player player1("Nikit");
-		Player player2("Alex");
-		Player player3("Bob");
-
-		player1.TakeDamage(20);
-		player2.AddExperience(50);
-		player3.Heal(10);
-		
-		player1.PrintInfo();
-		player2.PrintInfo();
-		player3.PrintInfo();
-	}
-	*/
-
-	//Player originalPlayer("Original");
-	//Player copiedPlayer = originalPlayer; // Copy constructor
-
-	/*
-	copiedPlayer.SetName("Copied");
-	copiedPlayer.TakeDamage(30);
-
-	originalPlayer.PrintInfo();
-	copiedPlayer.PrintInfo(); 
-	*/
-
-	//PrintPlayerInfo(originalPlayer);
-	//PrintPlayerInfo2(originalPlayer);
-	
-	/*Agent agent1(1, "Agent1", 100);
-	Agent agent2(2, "Agent2", 50);
-
-	Transaction transaction(&agent1, &agent2, 1, 30);
-
-	TransactionResult result1 = transaction.ProcessTransaction();
-	agent1.PrintInfo();
-	agent2.PrintInfo();	
-	PrintTransactionResult(result1);
-
-	TransactionResult result1Repeat = transaction.ProcessTransaction(); // Attempt to process the same transaction again
-	agent1.PrintInfo();
-	agent2.PrintInfo();
-	PrintTransactionResult(result1Repeat);
-
-	Transaction transaction2(&agent1, &agent2, 2, 10000); // Insufficient funds
-
-	TransactionResult result2 = transaction2.ProcessTransaction();
-	agent1.PrintInfo();
-	agent2.PrintInfo();
-	PrintTransactionResult(result2);
-
-	Transaction transaction3(&agent1, &agent2, 3, 0); // Invalid amount
-
-	TransactionResult result3 = transaction3.ProcessTransaction();
-	agent1.PrintInfo();
-	agent2.PrintInfo();
-	PrintTransactionResult(result3);
-
-	Transaction transaction4(nullptr, &agent2, 4, 20);
-
-	TransactionResult result4 = transaction4.ProcessTransaction();
-	agent2.PrintInfo();
-	PrintTransactionResult(result4);
-
-
-	Transaction transaction5(&agent1, nullptr, 5, 20);
-
-	TransactionResult result5 = transaction5.ProcessTransaction();
-	agent1.PrintInfo();
-	PrintTransactionResult(result5);
-
-
-	Transaction transaction6(nullptr, nullptr, 6, 20);
-
-	TransactionResult result6 = transaction6.ProcessTransaction();
-	PrintTransactionResult(result6);
-	*/
-
 	Agent agent1(123, "Agent1", 100);
 	Agent agent2(456, "Agent2", 50);
 
 	agent1.PrintInfo();
 	agent2.PrintInfo();
 
-	Order order1(1, agent1.GetId(), "Resource1", 10, 150, OrderType::BUY);
-	Order order2(2, agent1.GetId(), "Resource2", -100, 50, OrderType::SELL);
-	Order order3(3, agent1.GetId(), "", 20, 200, OrderType::BUY);
-	Order order4(4, agent1.GetId(), "Resource3", 15, 75, OrderType::SELL);
+	Order order1(1, agent1.GetId(), "Gold", 10, 100, OrderType::BUY);
+	Order order2(2, agent1.GetId(), "Gold", 10, 200, OrderType::SELL);
+	Order order3(3, agent1.GetId(), "Gold", 20, 150, OrderType::BUY);
+	Order order4(4, agent1.GetId(), "Gold", 15, 180, OrderType::SELL);
 	Order order5(4, agent1.GetId(), "Resource4", 5, 75, OrderType::BUY); // Duplicate order ID
-	Order order6(5, agent2.GetId(), "Resource5", 10, 100, OrderType::SELL);
-	Order order7(6, agent2.GetId(), "Resource6", 20, 200, OrderType::BUY);
+	Order order6(5, agent2.GetId(), "Wood", 10, 15, OrderType::SELL);
+	Order order7(6, agent2.GetId(), "Wood", 20, 20, OrderType::BUY);
+	Order order8(7, agent2.GetId(), "", 15, 150, OrderType::SELL); // invalid resource name
 
 	Market market;
 
@@ -258,6 +219,7 @@ int main()
 	PrintAddOrderResult(market.AddOrder(order5)); // Attempt to add duplicate order ID
 	PrintAddOrderResult(market.AddOrder(order6)); 
 	PrintAddOrderResult(market.AddOrder(order7));
+	PrintAddOrderResult(market.AddOrder(order8)); // Attempt to add invalid order
 
 	PrintAllOrders(market.GetAllOrders());
 
@@ -277,9 +239,20 @@ int main()
 
 	PrintMarketSummary(market);
 
-	PrintBestBuyOrders(market);
-	PrintBestSellOrders(market);
+	PrintBestBuyOrder(market);
+	PrintBestSellOrder(market);
+
+	PrintOrderCountByResource(market, "Gold");
+	PrintBestBuyOrderByResource(market, "Gold");
+	PrintBestSellOrderByResource(market, "Gold");
+
+	PrintOrderCountByResource(market, "Wood");
+	PrintBestBuyOrderByResource(market, "Wood");
+	PrintBestSellOrderByResource(market, "Wood");
+
+	PrintOrderCountByResource(market, "Stone");
+	PrintBestBuyOrderByResource(market, "Stone");
+	PrintBestSellOrderByResource(market, "Stone");
 
 	return 0;
 }
-
