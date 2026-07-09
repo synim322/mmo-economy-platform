@@ -191,3 +191,33 @@ const Order* Market::FindBestSellOrderForResource(const std::string& resourceNam
 
 	return &(*best);
 }
+
+bool Market::CanMatchOrdersForResource(const std::string& resourceName) const
+{
+	if (resourceName.empty())
+	{
+		return false; // Invalid resource name, return false
+	}
+
+	auto bestBuyOrder = FindBestBuyOrderForResource(resourceName);
+	auto bestSellOrder = FindBestSellOrderForResource(resourceName);
+
+	if (!bestBuyOrder)
+	{
+		return false; // No BUY orders for the resource
+	}
+
+	if (!bestSellOrder)
+	{
+		return false; // No SELL orders for the resource
+	}
+	
+	if (bestBuyOrder->GetPrice() >= bestSellOrder->GetPrice())
+	{
+		return true; // There are matching BUY and SELL orders for the resource
+	}
+	else
+	{
+		return false;
+	}
+}

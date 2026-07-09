@@ -193,6 +193,20 @@ void PrintOrderCountByResource(const Market& market, const std::string& resource
 	std::cout << "--------------------------\n";
 }
 
+void PrintCanMatchOrdersForResource(const Market& market, const std::string& resourceName)
+{
+	bool canMatch = market.CanMatchOrdersForResource(resourceName);
+	if (canMatch)
+	{
+		std::cout << "There are matching BUY and SELL orders for resource '" << resourceName << "'.\n";
+	}
+	else
+	{
+		std::cout << "No matching BUY and SELL orders for resource '" << resourceName << "'.\n";
+	}
+	std::cout << "--------------------------\n";
+}
+
 int main()
 {
 	Agent agent1(123, "Agent1", 100);
@@ -253,6 +267,11 @@ int main()
 	PrintOrderCountByResource(market, "Stone");
 	PrintBestBuyOrderByResource(market, "Stone");
 	PrintBestSellOrderByResource(market, "Stone");
+
+	PrintCanMatchOrdersForResource(market, "Gold");
+	PrintCanMatchOrdersForResource(market, "Wood");
+	PrintCanMatchOrdersForResource(market, "Stone");
+	PrintCanMatchOrdersForResource(market, ""); // Invalid resource name
 
 	return 0;
 }

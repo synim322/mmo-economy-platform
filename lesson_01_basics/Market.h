@@ -30,4 +30,5 @@ public:
 	size_t CountOrdersByResource(const std::string& resourceName) const; // New method to count orders by resource name
 	const Order* FindBestBuyOrderForResource(const std::string& resourceName) const; // New method to find the best BUY order by resource name
 	const Order* FindBestSellOrderForResource(const std::string& resourceName) const; // New method to find the best SELL order by resource name
+	bool CanMatchOrdersForResource(const std::string& resourceName) const; // New method to check if there are matching BUY and SELL orders for a resource
 };
