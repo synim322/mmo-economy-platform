@@ -6,6 +6,7 @@
 #include "Order.h"
 #include "Market.h"
 #include <vector>
+#include "Trade.h"
 
 /*
 void PrintPlayerInfo(const Player& player)
@@ -225,6 +226,27 @@ void PrintMatchPreview(const MatchPreview& matchPreview)
 	std::cout << "--------------------------\n";
 }
 
+void PrintTradeInfo(const Trade& trade)
+{
+	if (trade.IsValid())
+	{
+		std::cout << "Trade validation successful.\n";
+		std::cout << "Trade Info:\n";
+		std::cout << "Trade ID: " << trade.GetTradeId() << "\n";
+		std::cout << "Buy Order ID: " << trade.GetBuyOrderId() << "\n";
+		std::cout << "Sell Order ID: " << trade.GetSellOrderId() << "\n";
+		std::cout << "Resource Name: " << trade.GetResourceName() << "\n";
+		std::cout << "Quantity: " << trade.GetQuantity() << "\n";
+		std::cout << "Price: " << trade.GetPrice() << "\n";
+		std::cout << "Total Value: " << trade.GetTotalValue() << "\n";
+	}
+	else
+	{
+		std::cout << "Invalid trade.\n";
+	}
+	std::cout << "--------------------------\n";
+}
+
 int main()
 {
 	Agent agent1(123, "Agent1", 100);
@@ -294,6 +316,9 @@ int main()
 	PrintMatchPreview(market.CreateMatchPreviewForResource("Wood"));
 	PrintMatchPreview(market.CreateMatchPreviewForResource("Stone"));
 	PrintMatchPreview(market.CreateMatchPreviewForResource("Iron"));
+
+	PrintTradeInfo(market.CreateTradeFromPreview(1, market.CreateMatchPreviewForResource("Wood")));
+	PrintTradeInfo(market.CreateTradeFromPreview(2, market.CreateMatchPreviewForResource("Stone")));
 
 	return 0;
 }

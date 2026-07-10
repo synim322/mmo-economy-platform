@@ -33,6 +33,9 @@
     <ClCompile Include="Market.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Trade.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Wallet.h">
@@ -48,6 +51,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Market.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Trade.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

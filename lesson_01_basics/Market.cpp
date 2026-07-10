@@ -241,3 +241,13 @@ MatchPreview Market::CreateMatchPreviewForResource(const std::string& resourceNa
 		return { true, bestBuyOrder->GetOrderId(), bestSellOrder->GetOrderId(), resourceName, std::min(bestBuyOrder->GetQuantity(), bestSellOrder->GetQuantity()), static_cast<double>(bestSellOrder->GetPrice()) };
 	}
 }
+
+Trade Market::CreateTradeFromPreview(int setTradeId, const MatchPreview& matchPreview) const
+{
+	if (!matchPreview.hasMatch)
+	{
+		return Trade(-1, -1, -1, "Unknown", 0, 0.0); // Invalid trade
+	}
+
+	return Trade(setTradeId, matchPreview.buyOrderId, matchPreview.sellOrderId, matchPreview.resourceName, matchPreview.matchedQuantity, matchPreview.executionPrice);
+}
