@@ -242,12 +242,26 @@ MatchPreview Market::CreateMatchPreviewForResource(const std::string& resourceNa
 	}
 }
 
-Trade Market::CreateTradeFromPreview(int setTradeId, const MatchPreview& matchPreview) const
+TradeCreationResult Market::CreateTradeFromPreview(int setTradeId, const MatchPreview& matchPreview) const
 {
-	if (!matchPreview.hasMatch)
+	if (setTradeId <= 0)
 	{
-		return Trade(-1, -1, -1, "Unknown", 0, 0.0); // Invalid trade
+		return { TradeCreationStatus::InvalidTradeId, std::nullopt }; // Invalid trade ID
 	}
 
-	return Trade(setTradeId, matchPreview.buyOrderId, matchPreview.sellOrderId, matchPreview.resourceName, matchPreview.matchedQuantity, matchPreview.executionPrice);
+	if (!matchPreview.hasMatch)
+	{
+		return { TradeCreationStatus::NoMatch, std::nullopt }; // No match available
+	}
+
+	Trade trade(setTradeId, matchPreview.buyOrderId, matchPreview.sellOrderId, matchPreview.resourceName, matchPreview.matchedQuantity, matchPreview.executionPrice);
+
+	if (!trade.IsValid())
+	{
+		return { TradeCreationStatus::InvalidPreviewData, std::nullopt }; // Invalid trade data
+	}
+	else
+	{
+		return { TradeCreationStatus::Success, trade }; // Trade created successfully
+	}
 }
