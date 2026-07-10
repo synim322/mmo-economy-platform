@@ -226,12 +226,12 @@ void PrintMatchPreview(const MatchPreview& matchPreview)
 	std::cout << "--------------------------\n";
 }
 
-void PrintTradeInfo(const Trade& trade)
+void PrintTradeInfo(const TradeCreationResult& result)
 {
-	if (trade.IsValid())
+	if (result.status == TradeCreationStatus::Success && result.trade.has_value())
 	{
-		std::cout << "Trade validation successful.\n";
-		std::cout << "Trade Info:\n";
+		const Trade& trade = result.trade.value();
+		std::cout << "Trade Created Successfully:\n";
 		std::cout << "Trade ID: " << trade.GetTradeId() << "\n";
 		std::cout << "Buy Order ID: " << trade.GetBuyOrderId() << "\n";
 		std::cout << "Sell Order ID: " << trade.GetSellOrderId() << "\n";
@@ -242,8 +242,24 @@ void PrintTradeInfo(const Trade& trade)
 	}
 	else
 	{
-		std::cout << "Invalid trade.\n";
+		std::cout << "Failed to create trade. Status: ";
+		switch (result.status)
+		{
+		case TradeCreationStatus::NoMatch:
+			std::cout << "NoMatch\n";
+			break;
+		case TradeCreationStatus::InvalidTradeId:
+			std::cout << "InvalidTradeId\n";
+			break;
+		case TradeCreationStatus::InvalidPreviewData:
+			std::cout << "InvalidPreviewData\n";
+			break;
+		default:
+			std::cout << "Unknown\n";
+			break;
+		}
 	}
+
 	std::cout << "--------------------------\n";
 }
 
@@ -261,7 +277,7 @@ int main()
 	Order order4(4, agent1.GetId(), "Stone", 15, 60, OrderType::SELL);
 	Order order5(4, agent1.GetId(), "Resource4", 5, 75, OrderType::BUY); // Duplicate order ID
 	Order order6(5, agent2.GetId(), "Iron", 10, 15, OrderType::SELL);
-	Order order7(6, agent2.GetId(), "Gold", 20, 20, OrderType::BUY);
+	Order order7(6, agent2.GetId(), "Gold", 20, 150, OrderType::BUY);
 	Order order8(7, agent2.GetId(), "", 15, 150, OrderType::SELL); // invalid resource name
 
 	Market market;
@@ -319,6 +335,11 @@ int main()
 
 	PrintTradeInfo(market.CreateTradeFromPreview(1, market.CreateMatchPreviewForResource("Wood")));
 	PrintTradeInfo(market.CreateTradeFromPreview(2, market.CreateMatchPreviewForResource("Stone")));
+	PrintTradeInfo(market.CreateTradeFromPreview(0, market.CreateMatchPreviewForResource("Wood")));
+
+	MatchPreview invalidPreview{ true, 10, 11, "Water", 0, 10.0 };
+
+	PrintTradeInfo(market.CreateTradeFromPreview(3, invalidPreview));
 
 	return 0;
 }

@@ -1,5 +1,15 @@
 #pragma once
 #include <string>
+#include <optional>
+
+enum class TradeCreationStatus
+{
+	Success,
+	NoMatch,
+	InvalidTradeId,
+	InvalidPreviewData
+};
+
 
 class Trade
 {
@@ -22,4 +32,10 @@ public:
 	double GetTotalValue() const;
 
 	bool IsValid() const;
+};
+
+struct TradeCreationResult
+{
+	TradeCreationStatus status;
+	std::optional<Trade> trade; // Use std::optional<Trade> to represent the trade if created successfully
 };

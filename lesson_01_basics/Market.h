@@ -43,5 +43,5 @@ public:
 	const Order* FindBestSellOrderForResource(const std::string& resourceName) const; // New method to find the best SELL order by resource name
 	bool CanMatchOrdersForResource(const std::string& resourceName) const; // New method to check if there are matching BUY and SELL orders for a resource
 	MatchPreview CreateMatchPreviewForResource(const std::string& resourceName) const; // New method to create a match preview for a resource
-	Trade CreateTradeFromPreview(int setTradeId,const MatchPreview& matchPreview) const; // New method to create a trade from a match preview
+	TradeCreationResult CreateTradeFromPreview(int setTradeId,const MatchPreview& matchPreview) const; // New method to create a trade from a match preview
 };
