@@ -83,6 +83,7 @@ void PrintOrderInfo(const Order* order)
 	{
 		std::cout << "Order found:\n";
 		std::cout << "Order ID: " << order->GetOrderId() << "\n";
+		std::cout << "Quantity: " << order->GetQuantity() << "\n";
 		std::cout << "--------------------------\n";
 	}
 	else
@@ -263,6 +264,29 @@ void PrintTradeInfo(const TradeCreationResult& result)
 	std::cout << "--------------------------\n";
 }
 
+void PrintReduceQuantityStatus(ReduceQuantityStatus status)
+{
+	switch (status)
+	{
+	case ReduceQuantityStatus::PartiallyFilled:
+		std::cout << "Order partially filled.\n";
+		break;
+	case ReduceQuantityStatus::FullyFilled:
+		std::cout << "Order fully filled.\n";
+		break;
+	case ReduceQuantityStatus::InvalidAmount:
+		std::cout << "Invalid amount to reduce.\n";
+		break;
+	case ReduceQuantityStatus::ExceedsAvailableQuantity:
+		std::cout << "Amount exceeds available quantity.\n";
+		break;
+	default:
+		std::cout << "Unknown status.\n";
+		break;
+	}
+	std::cout << "--------------------------\n";
+}
+
 int main()
 {
 	Agent agent1(123, "Agent1", 100);
@@ -340,6 +364,20 @@ int main()
 	MatchPreview invalidPreview{ true, 10, 11, "Water", 0, 10.0 };
 
 	PrintTradeInfo(market.CreateTradeFromPreview(3, invalidPreview));
+
+	Order orderToReduce1(8, agent1.GetId(), "Wood", 10, 200, OrderType::BUY);
+	Order orderToReduce2(9, agent1.GetId(), "Stone", 10, 200, OrderType::SELL);
+	Order orderToReduce3(10, agent1.GetId(), "Iron", 10, 200, OrderType::BUY);
+	Order orderToReduce4(11, agent1.GetId(), "Gold", 10, 200, OrderType::SELL);
+	
+	PrintReduceQuantityStatus(orderToReduce1.ReduceQuantity(4)); // Reduce by 4, should be partially filled
+	PrintOrderInfo(&orderToReduce1);
+	PrintReduceQuantityStatus(orderToReduce2.ReduceQuantity(10));
+	PrintOrderInfo(&orderToReduce2);
+	PrintReduceQuantityStatus(orderToReduce3.ReduceQuantity(15));
+	PrintOrderInfo(&orderToReduce3);
+	PrintReduceQuantityStatus(orderToReduce4.ReduceQuantity(0));
+	PrintOrderInfo(&orderToReduce4);
 
 	return 0;
 }

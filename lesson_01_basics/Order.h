@@ -7,6 +7,14 @@ enum class OrderType
 	SELL,
 };
 
+enum class ReduceQuantityStatus
+{
+	PartiallyFilled,
+	FullyFilled,
+	InvalidAmount,
+	ExceedsAvailableQuantity
+};
+
 class Order
 {
 private:
@@ -33,4 +41,5 @@ public:
 	OrderType GetOrderType() const;
 
 	bool IsValid() const; // New method to check if the order is valid
+	ReduceQuantityStatus ReduceQuantity(int amount);
 };

@@ -70,3 +70,25 @@ bool Order::IsValid() const
 	return true;
 }
 
+ReduceQuantityStatus Order::ReduceQuantity(int amount)
+{
+	if (amount <= 0)
+	{
+		return ReduceQuantityStatus::InvalidAmount; // Invalid amount, do nothing
+	}
+
+	if (amount > quantity)
+	{
+		return ReduceQuantityStatus::ExceedsAvailableQuantity; // Exceeds available quantity, do nothing
+	}
+
+	quantity -= amount; // Reduce the quantity
+
+	if (quantity == 0)
+	{
+		return ReduceQuantityStatus::FullyFilled; // Order is fully filled
+	}
+
+	return ReduceQuantityStatus::PartiallyFilled; // Order is partially filled
+}
+
