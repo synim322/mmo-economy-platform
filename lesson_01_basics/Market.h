@@ -11,6 +11,19 @@ enum class AddOrderStatus
 	DuplicateOrderId
 };
 
+enum class TradeApplicationStatus
+{
+	Success,
+	InvalidTrade,
+	BuyOrderNotFound,
+	SellOrderNotFound,
+	OrderTypeMismatch,
+	ResourceMismatch,
+	InsufficientOrderQuantity,
+	QuantityReductionFailed,
+	SelfTradeNotAllowed
+};
+
 struct MatchPreview
 {
 	bool hasMatch;
@@ -44,4 +57,5 @@ public:
 	bool CanMatchOrdersForResource(const std::string& resourceName) const; // New method to check if there are matching BUY and SELL orders for a resource
 	MatchPreview CreateMatchPreviewForResource(const std::string& resourceName) const; // New method to create a match preview for a resource
 	TradeCreationResult CreateTradeFromPreview(int setTradeId,const MatchPreview& matchPreview) const; // New method to create a trade from a match preview
+	TradeApplicationStatus ApplyTradeToOrders(const Trade& trade);
 };

@@ -265,3 +265,82 @@ TradeCreationResult Market::CreateTradeFromPreview(int setTradeId, const MatchPr
 		return { TradeCreationStatus::Success, trade }; // Trade created successfully
 	}
 }
+
+TradeApplicationStatus Market::ApplyTradeToOrders(const Trade& trade)
+{
+	if (!trade.IsValid())
+	{
+		return TradeApplicationStatus::InvalidTrade;
+	}
+
+	auto sellOrder = Market::FindOrderById(trade.GetSellOrderId());
+
+	if (sellOrder == nullptr)
+	{
+		return TradeApplicationStatus::SellOrderNotFound;
+	}
+
+	auto buyOrder = Market::FindOrderById(trade.GetBuyOrderId());
+
+	if (buyOrder == nullptr)
+	{
+		return TradeApplicationStatus::BuyOrderNotFound;
+	}
+
+	if (sellOrder->GetOrderType() != OrderType::SELL || buyOrder->GetOrderType() != OrderType::BUY)
+	{
+		return TradeApplicationStatus::OrderTypeMismatch;
+	}
+
+	if (sellOrder->GetAgentId() == buyOrder->GetAgentId())
+	{
+		return TradeApplicationStatus::SelfTradeNotAllowed;
+	}
+
+	if (sellOrder->GetResourceName() != trade.GetResourceName())
+	{
+		return TradeApplicationStatus::ResourceMismatch;
+	}
+
+	if (buyOrder->GetResourceName() != trade.GetResourceName())
+	{
+		return TradeApplicationStatus::ResourceMismatch;
+	}
+
+	if (sellOrder->GetQuantity() < trade.GetQuantity())
+	{
+		return TradeApplicationStatus::InsufficientOrderQuantity;
+	}
+
+	if (buyOrder->GetQuantity() < trade.GetQuantity())
+	{
+		return TradeApplicationStatus::InsufficientOrderQuantity;
+	}
+
+	auto reduceSell = sellOrder->ReduceQuantity(trade.GetQuantity());
+
+	if (reduceSell == ReduceQuantityStatus::InvalidAmount)
+	{
+		return TradeApplicationStatus::QuantityReductionFailed;
+	}
+
+	if (reduceSell == ReduceQuantityStatus::ExceedsAvailableQuantity)
+	{
+		return TradeApplicationStatus::QuantityReductionFailed;
+	}
+
+	auto reduceBuy = buyOrder->ReduceQuantity(trade.GetQuantity());
+
+	if (reduceBuy == ReduceQuantityStatus::InvalidAmount)
+	{
+		return TradeApplicationStatus::QuantityReductionFailed;
+	}
+
+	if (reduceBuy == ReduceQuantityStatus::ExceedsAvailableQuantity)
+	{
+		return TradeApplicationStatus::QuantityReductionFailed;
+	}
+
+	return TradeApplicationStatus::Success;
+}
+
