@@ -55,6 +55,10 @@ bool Trade::IsValid() const
 	{
 		return false; // Invalid sell order ID
 	}
+	if (buyOrderId == sellOrderId)
+	{
+		return false;
+	}
 	if (resourceName.empty())
 	{
 		return false; // Invalid resource name

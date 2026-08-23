@@ -10,7 +10,6 @@ enum class TradeCreationStatus
 	InvalidPreviewData
 };
 
-
 class Trade
 {
 private:

@@ -287,6 +287,46 @@ void PrintReduceQuantityStatus(ReduceQuantityStatus status)
 	std::cout << "--------------------------\n";
 }
 
+void PrintTradeApplicationStatus(TradeApplicationStatus status)
+{
+	switch (status)
+	{
+	case TradeApplicationStatus::InvalidTrade:
+		std::cout << "Invalid trade \n";
+		break;
+	case TradeApplicationStatus::BuyOrderNotFound:
+		std::cout << "Buy order not found \n";
+		break;
+	case TradeApplicationStatus::SellOrderNotFound:
+		std::cout << "Sell order not found \n";
+		break;
+	case TradeApplicationStatus::OrderTypeMismatch:
+		std::cout << "Order Type not match \n";
+		break;
+	case TradeApplicationStatus::ResourceMismatch:
+		std::cout << "Resource Mismatch \n";
+		break;
+	case TradeApplicationStatus::InsufficientOrderQuantity:
+		std::cout << "Insufficient Order Quantity \n";
+		break;
+	case TradeApplicationStatus::QuantityReductionFailed:
+		std::cout << "Quantity Reduction Failed \n";
+		break;
+	case TradeApplicationStatus::SelfTradeNotAllowed:
+		std::cout << "Self trade not allowed \n";
+		break;
+	case TradeApplicationStatus::Success:
+		std::cout << "Success \n";
+		break;
+	default:
+		std::cout << "Unknown status.\n";
+		break;
+	}
+
+	std::cout << "--------------------------\n";
+}
+
+
 int main()
 {
 	Agent agent1(123, "Agent1", 100);
@@ -297,26 +337,234 @@ int main()
 
 	Order order1(1, agent1.GetId(), "Wood", 15, 200, OrderType::BUY);
 	Order order2(2, agent1.GetId(), "Wood", 10, 180, OrderType::SELL);
-	Order order3(3, agent1.GetId(), "Stone", 20, 37, OrderType::BUY);
-	Order order4(4, agent1.GetId(), "Stone", 15, 60, OrderType::SELL);
-	Order order5(4, agent1.GetId(), "Resource4", 5, 75, OrderType::BUY); // Duplicate order ID
-	Order order6(5, agent2.GetId(), "Iron", 10, 15, OrderType::SELL);
-	Order order7(6, agent2.GetId(), "Gold", 20, 150, OrderType::BUY);
-	Order order8(7, agent2.GetId(), "", 15, 150, OrderType::SELL); // invalid resource name
+	Order order3(3, agent1.GetId(), "Stone", 10, 30, OrderType::BUY);
+	Order order4(4, agent2.GetId(), "Stone", 8, 30, OrderType::SELL);
+	Order order5(5, agent1.GetId(), "Iron", 15, 75, OrderType::BUY);
+	Order order6(6, agent2.GetId(), "Iron", 5, 15, OrderType::SELL);
+	Order order7(7, agent2.GetId(), "Gold", 20, 150, OrderType::BUY);
+	Order order8(8, agent2.GetId(), "Gold", 7, 150, OrderType::BUY);
+	Order order9(9, agent1.GetId(), "Stone", 5, 150, OrderType::BUY);
+	Order order10(10, agent1.GetId(), "Tank", 10, 150, OrderType::BUY);
+	Order order11(11, agent2.GetId(), "Tank", 15, 150, OrderType::SELL);
 
-	Market market;
+	{
+		Market market1;
 
-	PrintAddOrderResult(market.AddOrder(order1));
-	PrintAddOrderResult(market.AddOrder(order2));
-	PrintAddOrderResult(market.AddOrder(order3));
-	PrintAddOrderResult(market.AddOrder(order4));
-	PrintAddOrderResult(market.AddOrder(order5)); // Attempt to add duplicate order ID
-	PrintAddOrderResult(market.AddOrder(order6)); 
-	PrintAddOrderResult(market.AddOrder(order7));
-	PrintAddOrderResult(market.AddOrder(order8)); // Attempt to add invalid order
+		market1.AddOrder(order1);
+		market1.AddOrder(order2);
 
-	PrintAllOrders(market.GetAllOrders());
+		auto matchPTest_1 = market1.CreateTradeFromPreview(1, market1.CreateMatchPreviewForResource("Wood"));
 
+		PrintOrderInfo(market1.FindOrderById(order1.GetOrderId()));
+		PrintOrderInfo(market1.FindOrderById(order2.GetOrderId()));
+
+		if (matchPTest_1.trade.has_value() && matchPTest_1.status == TradeCreationStatus::Success)
+		{
+			PrintTradeApplicationStatus(market1.ApplyTradeToOrders(matchPTest_1.trade.value()));
+		}
+
+		PrintOrderInfo(market1.FindOrderById(order1.GetOrderId()));
+		PrintOrderInfo(market1.FindOrderById(order2.GetOrderId()));
+	}
+
+	std::cout << "--------------------------\n";
+
+	{
+		Market market2;
+
+		market2.AddOrder(order3);
+		market2.AddOrder(order4);
+
+		PrintOrderInfo(market2.FindOrderById(order3.GetOrderId()));
+		PrintOrderInfo(market2.FindOrderById(order4.GetOrderId()));
+
+		Trade matchPTest_2(2, 3, 4, "Stone", 5, 30.0);
+
+		PrintTradeApplicationStatus(market2.ApplyTradeToOrders(matchPTest_2));
+
+		PrintOrderInfo(market2.FindOrderById(order3.GetOrderId()));
+		PrintOrderInfo(market2.FindOrderById(order4.GetOrderId()));
+
+	}
+
+	{
+		Market market3;
+
+		market3.AddOrder(order5);
+		market3.AddOrder(order6);
+
+		PrintOrderInfo(market3.FindOrderById(order5.GetOrderId()));
+		PrintOrderInfo(market3.FindOrderById(order6.GetOrderId()));
+
+		Trade matchPTest_3(3, 5, 6, "Iron", 5, 10.0);
+
+		PrintTradeApplicationStatus(market3.ApplyTradeToOrders(matchPTest_3));
+
+		PrintOrderInfo(market3.FindOrderById(order5.GetOrderId()));
+		PrintOrderInfo(market3.FindOrderById(order6.GetOrderId()));
+	}
+
+	std::cout << "--------------------------\n";
+
+	{
+		Market market4;
+
+		market4.AddOrder(order7);
+		market4.AddOrder(order8);
+
+		Trade matchPTest_4(4, 7, 8, "Gold", 5, 10.0);
+
+		PrintOrderInfo(market4.FindOrderById(order7.GetOrderId()));
+		PrintOrderInfo(market4.FindOrderById(order8.GetOrderId()));
+
+		PrintTradeApplicationStatus(market4.ApplyTradeToOrders(matchPTest_4));
+
+		PrintOrderInfo(market4.FindOrderById(order7.GetOrderId()));
+		PrintOrderInfo(market4.FindOrderById(order8.GetOrderId()));
+	}
+
+	std::cout << "--------------------------\n";
+
+	{
+		Market market5;
+
+		market5.AddOrder(order1);
+		market5.AddOrder(order2);
+
+		Trade matchPTest_5(5, 1, 2, "", 5, 10.0);
+
+		PrintOrderInfo(market5.FindOrderById(order1.GetOrderId()));
+		PrintOrderInfo(market5.FindOrderById(order2.GetOrderId()));
+
+		PrintTradeApplicationStatus(market5.ApplyTradeToOrders(matchPTest_5));
+
+		PrintOrderInfo(market5.FindOrderById(order1.GetOrderId()));
+		PrintOrderInfo(market5.FindOrderById(order2.GetOrderId()));
+	}
+
+	std::cout << "--------------------------\n";
+
+	{
+		Market market6;
+
+		market6.AddOrder(order3);
+
+		Trade matchPTest_6(6, 3, 4, "Stone", 5, 10.0);
+
+		PrintOrderInfo(market6.FindOrderById(order3.GetOrderId()));
+
+		PrintTradeApplicationStatus(market6.ApplyTradeToOrders(matchPTest_6));
+
+		PrintOrderInfo(market6.FindOrderById(order3.GetOrderId()));
+	}
+
+	std::cout << "--------------------------\n";
+
+	{
+		Market market7;
+
+		market7.AddOrder(order4);
+
+		Trade matchPTest_7(7, 3, 4, "Stone", 5, 10.0);
+
+		PrintOrderInfo(market7.FindOrderById(order4.GetOrderId()));
+
+		PrintTradeApplicationStatus(market7.ApplyTradeToOrders(matchPTest_7));
+
+		PrintOrderInfo(market7.FindOrderById(order4.GetOrderId()));
+	}
+
+	std::cout << "--------------------------\n";
+
+	{
+		Market market8;
+
+		market8.AddOrder(order5);
+		market8.AddOrder(order6);
+
+		Trade matchPTest(8, 5, 6, "Iron", 1000, 10.0);
+
+		PrintOrderInfo(market8.FindOrderById(order5.GetOrderId()));
+		PrintOrderInfo(market8.FindOrderById(order6.GetOrderId()));
+
+		PrintTradeApplicationStatus(market8.ApplyTradeToOrders(matchPTest));
+
+		PrintOrderInfo(market8.FindOrderById(order5.GetOrderId()));
+		PrintOrderInfo(market8.FindOrderById(order6.GetOrderId()));
+	}
+
+	std::cout << "--------------------------\n";
+
+	{
+		Market market9;
+
+		market9.AddOrder(order5);
+		market9.AddOrder(order6);
+
+		Trade matchPTest_9(9, 5, 6, "Iron", 11, 10.0);
+
+		PrintOrderInfo(market9.FindOrderById(order5.GetOrderId()));
+		PrintOrderInfo(market9.FindOrderById(order6.GetOrderId()));
+
+		PrintTradeApplicationStatus(market9.ApplyTradeToOrders(matchPTest_9));
+
+		PrintOrderInfo(market9.FindOrderById(order5.GetOrderId()));
+		PrintOrderInfo(market9.FindOrderById(order6.GetOrderId()));
+	}
+
+	std::cout << "--------------------------\n";
+
+	{
+		Market market10;
+
+		market10.AddOrder(order9);
+		market10.AddOrder(order4);
+
+		Trade matchPTest_10(10, 9, 4, "Stone", 6, 10.0);
+
+		PrintOrderInfo(market10.FindOrderById(order9.GetOrderId()));
+		PrintOrderInfo(market10.FindOrderById(order4.GetOrderId()));
+
+		PrintTradeApplicationStatus(market10.ApplyTradeToOrders(matchPTest_10));
+
+		PrintOrderInfo(market10.FindOrderById(order9.GetOrderId()));
+		PrintOrderInfo(market10.FindOrderById(order4.GetOrderId()));
+	}
+
+	std::cout << "--------------------------\n";
+
+	{
+		Market market11;
+
+		market11.AddOrder(order10);
+		market11.AddOrder(order11);
+
+		Trade matchPTest_11(11, 10, 11, "AK-47", 5, 10.0);
+
+		PrintOrderInfo(market11.FindOrderById(order10.GetOrderId()));
+		PrintOrderInfo(market11.FindOrderById(order11.GetOrderId()));
+
+		PrintTradeApplicationStatus(market11.ApplyTradeToOrders(matchPTest_11));
+
+		PrintOrderInfo(market11.FindOrderById(order10.GetOrderId()));
+		PrintOrderInfo(market11.FindOrderById(order11.GetOrderId()));
+	}
+
+	/*
+	Market market
+
+	
+	market.AddOrder(order1);
+	market.AddOrder(order2);
+	market.AddOrder(order3);
+	market.AddOrder(order4);
+	market.AddOrder(order5); // Attempt to add duplicate order ID
+	market.AddOrder(order6); 
+	market.AddOrder(order7);
+	market.AddOrder(order8); // Attempt to add invalid order
+	*/
+
+	/*
 	Order* foundOrder = market.FindOrderById(1);
 
 	PrintOrderInfo(foundOrder);
@@ -330,6 +578,7 @@ int main()
 	const Order* constNotFoundOrder = constMarket.FindOrderById(999);
 
 	PrintOrderInfo(constNotFoundOrder);
+	
 
 	PrintMarketSummary(market);
 
@@ -352,32 +601,29 @@ int main()
 	PrintCanMatchOrdersForResource(market, "Wood");
 	PrintCanMatchOrdersForResource(market, "Stone");
 	PrintCanMatchOrdersForResource(market, ""); // Invalid resource name
+	*/
 
+	/*
 	PrintMatchPreview(market.CreateMatchPreviewForResource("Wood"));
 	PrintMatchPreview(market.CreateMatchPreviewForResource("Stone"));
 	PrintMatchPreview(market.CreateMatchPreviewForResource("Iron"));
 
-	PrintTradeInfo(market.CreateTradeFromPreview(1, market.CreateMatchPreviewForResource("Wood")));
+	auto check = market.CreateTradeFromPreview(1, market.CreateMatchPreviewForResource("Wood"));
 	PrintTradeInfo(market.CreateTradeFromPreview(2, market.CreateMatchPreviewForResource("Stone")));
 	PrintTradeInfo(market.CreateTradeFromPreview(0, market.CreateMatchPreviewForResource("Wood")));
 
-	MatchPreview invalidPreview{ true, 10, 11, "Water", 0, 10.0 };
+	PrintOrderInfo(market.FindOrderById(1));
+	PrintOrderInfo(market.FindOrderById(2));
 
-	PrintTradeInfo(market.CreateTradeFromPreview(3, invalidPreview));
+	if (check.trade.has_value() && check.status == TradeCreationStatus::Success)
+	{
+		market.ChangeQuantityIsOrders(check.trade.value());
+	}
 
-	Order orderToReduce1(8, agent1.GetId(), "Wood", 10, 200, OrderType::BUY);
-	Order orderToReduce2(9, agent1.GetId(), "Stone", 10, 200, OrderType::SELL);
-	Order orderToReduce3(10, agent1.GetId(), "Iron", 10, 200, OrderType::BUY);
-	Order orderToReduce4(11, agent1.GetId(), "Gold", 10, 200, OrderType::SELL);
-	
-	PrintReduceQuantityStatus(orderToReduce1.ReduceQuantity(4)); // Reduce by 4, should be partially filled
-	PrintOrderInfo(&orderToReduce1);
-	PrintReduceQuantityStatus(orderToReduce2.ReduceQuantity(10));
-	PrintOrderInfo(&orderToReduce2);
-	PrintReduceQuantityStatus(orderToReduce3.ReduceQuantity(15));
-	PrintOrderInfo(&orderToReduce3);
-	PrintReduceQuantityStatus(orderToReduce4.ReduceQuantity(0));
-	PrintOrderInfo(&orderToReduce4);
+	PrintOrderInfo(market.FindOrderById(1));
+	PrintOrderInfo(market.FindOrderById(2));
+	*/
+
 
 	return 0;
 }
